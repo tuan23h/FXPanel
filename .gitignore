@@ -1,0 +1,52 @@
+# Secrets & local environment
+.env
+*.env.local
+server/vps_settings.json
+server/bridge_secrets.json
+server/bridge_config.json
+server/signal_config.json
+server/bot_state.json
+Android/local.properties
+AndroidClient/local.properties
+*.jks
+*.keystore
+*.pfx
+*.pem
+*.key
+*.crt
+
+# Python / VPS Server build & venv
+server/.venv/
+server/__pycache__/
+server/build/
+server/dist/
+**/__pycache__/
+*.py[cod]
+*.spec.bak
+
+# Windows WPF Client build & installer
+WindowsClient/dist/
+WindowsClient/installer/
+WindowsClient/**/bin/
+WindowsClient/**/obj/
+Windows/**/bin/
+Windows/**/obj/
+.vs/
+*.user
+*.suo
+
+# Android Gradle & IDE
+Android/.gradle/
+Android/.idea/
+Android/build/
+Android/**/build/
+AndroidClient/.gradle/
+AndroidClient/.idea/
+AndroidClient/build/
+AndroidClient/**/build/
+*.aab
+*.iml
+
+# OS junk
+.DS_Store
+Thumbs.db

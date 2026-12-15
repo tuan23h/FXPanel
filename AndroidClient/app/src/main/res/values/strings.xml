@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">FX Trade Panel</string>
+    <string name="service_name">Bảng lệnh nhanh MT5</string>
+    <string name="start_assistant">Bật Phím lệnh nổi</string>
+    <string name="stop_assistant">Tắt Phím lệnh nổi</string>
+    <string name="request_permission">Cấp quyền hiển thị trên ứng dụng khác</string>
+    <string name="permission_granted">Đã được cấp quyền</string>
+
+    <string name="btn_close_sell">Đóng\nSell</string>
+    <string name="btn_close_sell_plus">Đóng\nSell+</string>
+    <string name="btn_tp_sell">TP Sell</string>
+    <string name="btn_sl_sell">SL Sell</string>
+
+    <string name="btn_close_all">Đóng\nhết</string>
+    <string name="btn_modify_tp">Sửa TP</string>
+    <string name="btn_modify_sl">Sửa SL</string>
+
+    <string name="btn_close_buy">Đóng\nBuy</string>
+    <string name="btn_close_buy_plus">Đóng\nBuy+</string>
+    <string name="btn_tp_buy">TP Buy</string>
+    <string name="btn_sl_buy">SL Buy</string>
+</resources>

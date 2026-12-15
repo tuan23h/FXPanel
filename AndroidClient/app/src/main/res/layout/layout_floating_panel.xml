@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/panel_container"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="8dp">
+
+    <!-- Translucent Glass Outer Card -->
+    <LinearLayout
+        android:id="@+id/glass_card"
+        android:layout_width="320dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_panel_glass"
+        android:orientation="vertical"
+        android:paddingStart="10dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="10dp">
+
+        <!-- Top Drag Header (No X/Minimize buttons; tap bubble to toggle like Messenger) -->
+        <LinearLayout
+            android:id="@+id/header_drag_area"
+            android:layout_width="match_parent"
+            android:layout_height="24dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="4dp">
+
+            <!-- Drag Handle Bar -->
+            <View
+                android:layout_width="36dp"
+                android:layout_height="4dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_drag_handle" />
+
+            <TextView
+                android:id="@+id/tv_status_chip"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="Bảng lệnh FX"
+                android:textColor="#80506070"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <View
+                android:id="@+id/view_vps_dot"
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_btn_close_buy_plus" />
+        </LinearLayout>
+
+        <!-- Live PNL & SELL/BUY Lots Bar -->
+        <LinearLayout
+            android:id="@+id/layout_panel_stats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="#D9161E29"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="5dp">
+
+            <TextView
+                android:id="@+id/tv_panel_sell_lot"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Sell: 0.00 lot"
+                android:textColor="#EF808C"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_panel_pnl"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingHorizontal="6dp"
+                android:text="$0.00"
+                android:textColor="#9FE09F"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_panel_buy_lot"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:text="Buy: 0.00 lot"
+                android:textColor="#9FE09F"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Main Buttons 3-Column Grid matching reference image -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <!-- Left Column: SELL ACTIONS -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <!-- Đóng Sell -->
+                <TextView
+                    android:id="@+id/btn_close_sell"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/bg_btn_close_sell"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:lineSpacingExtra="1dp"
+                    android:text="@string/btn_close_sell"
+                    android:textColor="@color/text_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <!-- Đóng Sell+ -->
+                <TextView
+                    android:id="@+id/btn_close_sell_plus"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/bg_btn_close_sell_plus"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:lineSpacingExtra="1dp"
+                    android:text="@string/btn_close_sell_plus"
+                    android:textColor="@color/text_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <!-- TP Sell -->
+                <TextView
+                    android:id="@+id/btn_tp_sell"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/bg_btn_tp_glass"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/btn_tp_sell"
+                    android:textColor="@color/text_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <!-- SL Sell -->
+                <TextView
+                    android:id="@+id/btn_sl_sell"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/bg_btn_sl_glass"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/btn_sl_sell"
+                    android:textColor="@color/text_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Center Column: CLOSE ALL, BOT TOGGLE & MODIFY -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1.05"
+                android:orientation="vertical">
+
+                <!-- Đóng hết -->
+                <TextView
+                    android:id="@+id/btn_close_all"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/bg_btn_close_all"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="Đóng tất cả"
+                    android:textColor="@color/text_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <!-- Bật / Tắt Bot (Đồng bộ VPS) -->
+                <TextView
+                    android:id="@+id/btn_toggle_bot"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/bg_btn_close_buy_plus"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="Bot: BẬT"
+                    android:textColor="@color/text_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <!-- Sửa TP -->
+                <TextView
+                    android:id="@+id/btn_modify_tp"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/bg_btn_modify_tp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/btn_modify_tp"
+                    android:textColor="@color/text_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <!-- Sửa SL -->
+                <TextView
+                    android:id="@+id/btn_modify_sl"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/bg_btn_modify_sl"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/btn_modify_sl"
+                    android:textColor="@color/text_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Right Column: BUY ACTIONS -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <!-- Đóng Buy -->
+                <TextView
+                    android:id="@+id/btn_close_buy"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/bg_btn_close_buy"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:lineSpacingExtra="1dp"
+                    android:text="@string/btn_close_buy"
+                    android:textColor="@color/text_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <!-- Đóng Buy+ -->
+                <TextView
+                    android:id="@+id/btn_close_buy_plus"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/bg_btn_close_buy_plus"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:lineSpacingExtra="1dp"
+                    android:text="@string/btn_close_buy_plus"
+                    android:textColor="@color/text_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <!-- TP Buy -->
+                <TextView
+                    android:id="@+id/btn_tp_buy"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/bg_btn_tp_glass"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/btn_tp_buy"
+                    android:textColor="@color/text_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <!-- SL Buy -->
+                <TextView
+                    android:id="@+id/btn_sl_buy"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_margin="3dp"
+                    android:background="@drawable/bg_btn_sl_glass"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/btn_sl_buy"
+                    android:textColor="@color/text_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

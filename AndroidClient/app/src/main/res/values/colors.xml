@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand colors -->
+    <color name="primary">#2F6DB5</color>
+    <color name="primary_dark">#1D4E87</color>
+    <color name="accent">#FFA726</color>
+    <color name="background_dark">#121820</color>
+    <color name="surface_dark">#1E2632</color>
+
+    <!-- Overlay Glass Colors -->
+    <color name="glass_overlay_bg">#CCE6EBF0</color>
+    <color name="glass_overlay_border">#96AAB9</color>
+    <color name="glass_button_transparent_bg">#1AFFFFFF</color>
+    <color name="glass_button_transparent_pressed">#33FFFFFF</color>
+
+    <!-- Buttons Color Palette matching photo -->
+    <color name="btn_close_sell">#EF808C</color>
+    <color name="btn_close_sell_pressed">#DB6D79</color>
+    
+    <color name="btn_close_sell_plus">#C81427</color>
+    <color name="btn_close_sell_plus_pressed">#A80E1E</color>
+
+    <color name="btn_close_all">#FBA937</color>
+    <color name="btn_close_all_pressed">#E29323</color>
+
+    <color name="btn_close_buy">#9FE09F</color>
+    <color name="btn_close_buy_pressed">#85C985</color>
+
+    <color name="btn_close_buy_plus">#28A037</color>
+    <color name="btn_close_buy_plus_pressed">#1F822C</color>
+
+    <color name="btn_modify_tp">#2F6DB5</color>
+    <color name="btn_modify_tp_pressed">#22538E</color>
+
+    <color name="btn_modify_sl">#9D2B3C</color>
+    <color name="btn_modify_sl_pressed">#7E1F2E</color>
+
+    <color name="btn_outline_tp">#7C9BB5</color>
+    <color name="btn_outline_sl">#B5808B</color>
+
+    <color name="text_white">#FFFFFFFF</color>
+    <color name="text_translucent">#E6FFFFFF</color>
+    <color name="text_muted">#A0B0C0</color>
+    <color name="divider">#2A3545</color>
+</resources>

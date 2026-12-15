@@ -1,0 +1,524 @@
+<Window x:Class="FXTradePanel.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FX Trade Panel — Windows Client"
+        Height="780" Width="1060" MinHeight="680" MinWidth="900"
+        WindowStartupLocation="Manual"
+        Topmost="True"
+        Background="#0F1722" Foreground="#F8FAFC"
+        Icon="Assets/fx.ico">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="32" />
+        </Grid.RowDefinitions>
+
+        <!-- TOP HEADER -->
+        <Border x:Name="HeaderBar" Grid.Row="0" Background="#1A2332" BorderBrush="#2B3A4E" BorderThickness="0,0,0,1" Padding="18,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="Assets/fx.ico" Width="34" Height="34" Margin="0,0,10,0" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="FX Trade Panel" FontSize="17" FontWeight="Bold" Foreground="#F8FAFC" />
+                        <TextBlock x:Name="TxtHeaderAccount" Text="Chưa kết nối MT5" FontSize="11" Foreground="#94A3B8" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border x:Name="BadgeVpsStatus" Background="#2B1B1E" CornerRadius="12" Padding="12,5" Margin="0,0,10,0">
+                        <TextBlock x:Name="TxtVpsStatus" Text="● Chưa cấu hình VPS" Foreground="#FBA937" FontSize="12" FontWeight="Bold" />
+                    </Border>
+                    <ToggleButton x:Name="BtnPinTop" Content="📌 Ghim nổi" IsChecked="True" Padding="12,6" Background="#334155" Foreground="White"
+                                  BorderThickness="0" FontWeight="SemiBold" Cursor="Hand" Margin="0,0,8,0" Checked="BtnPinTop_Changed" Unchecked="BtnPinTop_Changed" />
+                    <Button Content="🗕 Khay hệ thống" Padding="12,6" Background="#334155" Style="{StaticResource RoundedActionButton}" Click="BtnMinimizeTray_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- VPS DISCONNECT BANNER -->
+        <Border x:Name="BannerVpsError" Grid.Row="1" Background="#B71C1C" Padding="16,7" Visibility="Collapsed">
+            <Grid>
+                <TextBlock x:Name="TxtVpsError" Text="⚠️ Mất kết nối tới Server VPS" Foreground="White" FontWeight="Bold" VerticalAlignment="Center" />
+                <Button Content="Thử lại" HorizontalAlignment="Right" Padding="12,4" Background="#7F1D1D"
+                        Style="{StaticResource RoundedActionButton}" Click="BtnRetryVps_Click" />
+            </Grid>
+        </Border>
+
+        <!-- MAIN TABS -->
+        <TabControl x:Name="MainTabs" Grid.Row="2" Background="#0F1722" BorderThickness="0" Margin="12,8,12,4">
+            <TabControl.Resources>
+                <Style TargetType="TabItem">
+                    <Setter Property="Foreground" Value="#94A3B8" />
+                    <Setter Property="FontSize" Value="13" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                    <Setter Property="Padding" Value="16,8" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="TabItem">
+                                <Border x:Name="Bd" Background="#1A2332" CornerRadius="8,8,0,0" Margin="0,0,4,0" Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="#2F6DB5" />
+                                        <Setter Property="Foreground" Value="White" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </TabControl.Resources>
+
+            <!-- TAB 1: CONTROL & LIVE STATS -->
+            <TabItem Header="Điều khiển &amp; Lệnh">
+                <ScrollViewer x:Name="TabControlScroll" VerticalScrollBarVisibility="Auto" Padding="4,10">
+                    <StackPanel>
+                        <!-- Prompt if no server configured -->
+                        <Border x:Name="CardServerRequired" Background="#2B1B1E" BorderBrush="#EF5350" BorderThickness="1"
+                                CornerRadius="12" Padding="14" Margin="0,0,0,12" Visibility="Collapsed">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="Chưa cấu hình Server VPS" Foreground="#EF5350" FontSize="14" FontWeight="Bold" />
+                                    <TextBlock Text="Vui lòng vào tab Cài đặt để thêm URL, API Key và HMAC Secret của VPS." Foreground="#E2E8F0" FontSize="12" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <Button Content="Thêm Server ngay" HorizontalAlignment="Right" Padding="14,7" Background="#EF5350"
+                                        Style="{StaticResource RoundedActionButton}" Click="BtnGoSettings_Click" />
+                            </Grid>
+                        </Border>
+
+                        <!-- DETAILED STATS CARDS: BUY / SELL / TOTAL PNL -->
+                        <Grid x:Name="StatsCardsGrid" Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="1.2*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- BUY CARD -->
+                            <Border Grid.Column="0" Background="#1A2332" BorderBrush="#28A037" BorderThickness="1" CornerRadius="12" Padding="14" Margin="0,0,6,0">
+                                <StackPanel>
+                                    <TextBlock Text="LỆNH BUY" Foreground="#9FE09F" FontSize="12" FontWeight="Bold" />
+                                    <TextBlock x:Name="TxtBuyCount" Text="Số lệnh: 0" Foreground="#F8FAFC" FontSize="14" FontWeight="Bold" Margin="0,6,0,2" />
+                                    <TextBlock x:Name="TxtBuyLot" Text="Số lot: 0.00" Foreground="#CBD5E1" FontSize="13" />
+                                    <TextBlock x:Name="TxtBuyPnl" Text="PnL: $0.00" Foreground="#66BB6A" FontSize="16" FontWeight="Bold" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- SELL CARD -->
+                            <Border Grid.Column="1" Background="#1A2332" BorderBrush="#C81427" BorderThickness="1" CornerRadius="12" Padding="14" Margin="3,0,3,0">
+                                <StackPanel>
+                                    <TextBlock Text="LỆNH SELL" Foreground="#EF808C" FontSize="12" FontWeight="Bold" />
+                                    <TextBlock x:Name="TxtSellCount" Text="Số lệnh: 0" Foreground="#F8FAFC" FontSize="14" FontWeight="Bold" Margin="0,6,0,2" />
+                                    <TextBlock x:Name="TxtSellLot" Text="Số lot: 0.00" Foreground="#CBD5E1" FontSize="13" />
+                                    <TextBlock x:Name="TxtSellPnl" Text="PnL: $0.00" Foreground="#EF5350" FontSize="16" FontWeight="Bold" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- TOTAL PNL & ACCOUNT CARD -->
+                            <Border Grid.Column="2" Background="#1A2332" BorderBrush="#2F6DB5" BorderThickness="1" CornerRadius="12" Padding="14" Margin="6,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="TỔNG HỢP TÀI KHOẢN" Foreground="#60A5FA" FontSize="12" FontWeight="Bold" />
+                                    <TextBlock x:Name="TxtTotalPnl" Text="PnL Tổng: $0.00" Foreground="#66BB6A" FontSize="20" FontWeight="Bold" Margin="0,4,0,2" />
+                                    <TextBlock x:Name="TxtTotalOrdersLots" Text="Tổng: 0 lệnh • 0.00 lot" Foreground="#CBD5E1" FontSize="12" />
+                                    <TextBlock x:Name="TxtAccountBalance" Text="Balance: -- • Equity: -- • Free Margin: --" Foreground="#94A3B8" FontSize="11" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- CONTROL PANEL + OPEN POSITIONS -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition x:Name="ColCommandPanel" Width="360" />
+                                <ColumnDefinition x:Name="ColPositions" Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- 3-COLUMN COMMAND PANEL (Matching Android) -->
+                            <Border x:Name="CommandPanelCard" Grid.Column="0" Background="#DCE4EC" CornerRadius="20" Padding="12" Margin="0,0,12,0" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <Grid x:Name="FloatingPanelHeader" Visibility="Collapsed" Margin="0,0,0,6" Background="Transparent"
+                                          MouseLeftButtonDown="FloatingPanelHeader_MouseLeftButtonDown" Cursor="SizeAll">
+                                        <TextBlock Text="📌 FX Trade Panel" Foreground="#1E293B" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" />
+                                        <Button Content="⤢ Khôi phục" HorizontalAlignment="Right" Padding="8,3" FontSize="11" Background="#334155"
+                                                Style="{StaticResource RoundedActionButton}" Click="BtnRestoreFull_Click" />
+                                    </Grid>
+
+                                    <Border Background="#161E29" CornerRadius="10" Padding="10,6" Margin="0,0,0,8">
+                                        <Grid>
+                                            <TextBlock x:Name="TxtPanelSellLot" Text="Sell: 0.00 lot" Foreground="#EF808C" FontSize="11" FontWeight="Bold" HorizontalAlignment="Left" />
+                                            <TextBlock x:Name="TxtPanelPnl" Text="$0.00" Foreground="#66BB6A" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" />
+                                            <TextBlock x:Name="TxtPanelBuyLot" Text="Buy: 0.00 lot" Foreground="#9FE09F" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="1.05*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- LEFT: SELL -->
+                                        <StackPanel Grid.Column="0">
+                                            <Button Content="Đóng&#x0a;Sell" Height="46" Margin="3" Background="#EF808C" Style="{StaticResource RoundedActionButton}" Click="BtnCloseSell_Click" />
+                                            <Button Content="Đóng&#x0a;Sell+" Height="46" Margin="3" Background="#C81427" Style="{StaticResource RoundedActionButton}" Click="BtnCloseSellPlus_Click" />
+                                            <Button Content="TP Sell" Height="42" Margin="3" Background="#4F708A" Style="{StaticResource RoundedActionButton}" Click="BtnTpSell_Click" />
+                                            <Button Content="SL Sell" Height="42" Margin="3" Background="#875560" Style="{StaticResource RoundedActionButton}" Click="BtnSlSell_Click" />
+                                        </StackPanel>
+
+                                        <!-- CENTER: CLOSE ALL + BOT TOGGLE + MODIFY -->
+                                        <StackPanel Grid.Column="1">
+                                            <Button Content="Đóng tất cả" Height="46" Margin="3" Background="#FBA937" Style="{StaticResource RoundedActionButton}" Click="BtnCloseAll_Click" />
+                                            <Button x:Name="BtnToggleBotPanel" Content="Bot: BẬT" Height="46" Margin="3" Background="#28A037" Style="{StaticResource RoundedActionButton}" Click="BtnToggleBot_Click" />
+                                            <Button Content="Sửa TP" Height="42" Margin="3" Background="#2F6DB5" Style="{StaticResource RoundedActionButton}" Click="BtnModifyTp_Click" />
+                                            <Button Content="Sửa SL" Height="42" Margin="3" Background="#9D2B3C" Style="{StaticResource RoundedActionButton}" Click="BtnModifySl_Click" />
+                                        </StackPanel>
+
+                                        <!-- RIGHT: BUY -->
+                                        <StackPanel Grid.Column="2">
+                                            <Button Content="Đóng&#x0a;Buy" Height="46" Margin="3" Background="#9FE09F" Foreground="#121820" Style="{StaticResource RoundedActionButton}" Click="BtnCloseBuy_Click" />
+                                            <Button Content="Đóng&#x0a;Buy+" Height="46" Margin="3" Background="#28A037" Style="{StaticResource RoundedActionButton}" Click="BtnCloseBuyPlus_Click" />
+                                            <Button Content="TP Buy" Height="42" Margin="3" Background="#4F708A" Style="{StaticResource RoundedActionButton}" Click="BtnTpBuy_Click" />
+                                            <Button Content="SL Buy" Height="42" Margin="3" Background="#875560" Style="{StaticResource RoundedActionButton}" Click="BtnSlBuy_Click" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- OPEN POSITIONS TABLE -->
+                            <Border x:Name="PositionsCard" Grid.Column="1" Background="#1A2332" BorderBrush="#2B3A4E" BorderThickness="1" CornerRadius="12" Padding="12">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Danh sách Lệnh đang mở trên MT5" Foreground="#F8FAFC" FontSize="14" FontWeight="Bold" Margin="0,0,0,8" />
+                                    <DataGrid x:Name="GridPositions" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
+                                              Background="#111824" Foreground="#F8FAFC" RowBackground="#141C28" AlternatingRowBackground="#1A2332"
+                                              BorderThickness="0" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#2B3A4E"
+                                              HeadersVisibility="Column" MinHeight="220" MaxHeight="360">
+                                        <DataGrid.ColumnHeaderStyle>
+                                            <Style TargetType="DataGridColumnHeader">
+                                                <Setter Property="Background" Value="#1E293B" />
+                                                <Setter Property="Foreground" Value="#94A3B8" />
+                                                <Setter Property="Padding" Value="8,6" />
+                                                <Setter Property="FontWeight" Value="Bold" />
+                                            </Style>
+                                        </DataGrid.ColumnHeaderStyle>
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Ticket" Binding="{Binding Ticket}" Width="85" />
+                                            <DataGridTextColumn Header="Cặp" Binding="{Binding Symbol}" Width="85" />
+                                            <DataGridTextColumn Header="Loại" Binding="{Binding Type}" Width="55" />
+                                            <DataGridTextColumn Header="Lot" Binding="{Binding Volume, StringFormat=F2}" Width="55" />
+                                            <DataGridTextColumn Header="Giá mở" Binding="{Binding OpenPrice, StringFormat=F2}" Width="75" />
+                                            <DataGridTextColumn Header="Hiện tại" Binding="{Binding CurrentPrice, StringFormat=F2}" Width="75" />
+                                            <DataGridTextColumn Header="SL" Binding="{Binding Sl, StringFormat=F2}" Width="65" />
+                                            <DataGridTextColumn Header="TP" Binding="{Binding Tp, StringFormat=F2}" Width="65" />
+                                            <DataGridTextColumn Header="PnL" Binding="{Binding Profit, StringFormat=F2}" Width="*" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 2: SIGNALS & BOT SCHEDULE -->
+            <TabItem Header="Tín hiệu &amp; Bot">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- LEFT: SUPERTREND + SHORT TREND + BOT SCHEDULE -->
+                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                            <Border Background="#1A2332" BorderBrush="#2B3A4E" BorderThickness="1" CornerRadius="12" Padding="14" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="Chỉ báo SuperTrend &amp; Trend ngắn hạn" FontSize="15" FontWeight="Bold" />
+                                    <TextBlock x:Name="TxtSigSource" Text="XAUUSDc • Đang chờ dữ liệu" Foreground="#94A3B8" FontSize="11" Margin="0,2,0,10" />
+
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="#111824" CornerRadius="8" Padding="10" Margin="0,0,4,0">
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <TextBlock Text="SuperTrend" Foreground="#94A3B8" FontSize="11" HorizontalAlignment="Center" />
+                                                <TextBlock x:Name="TxtSuperTrendDir" Text="SIDEWAY" Foreground="#FBA937" FontSize="15" FontWeight="Bold" Margin="0,4,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Column="1" Background="#111824" CornerRadius="8" Padding="10" Margin="4,0,0,0">
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <TextBlock Text="Trend ngắn hạn" Foreground="#94A3B8" FontSize="11" HorizontalAlignment="Center" />
+                                                <TextBlock x:Name="TxtShortTrendDir" Text="SIDEWAY" Foreground="#FBA937" FontSize="15" FontWeight="Bold" Margin="0,4,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <TextBlock x:Name="TxtSigMetrics" Text="ADX: --  •  ATR: --" Foreground="#94A3B8" FontSize="12" Margin="0,0,0,8" />
+
+                                    <Border x:Name="BoxRecommendation" Background="#332A14" CornerRadius="8" Padding="12">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtRecTitle" Text="🟡 ĐỀ XUẤT: NGỪNG GIAO DỊCH" Foreground="#FBA937" FontSize="14" FontWeight="Bold" />
+                                            <TextBlock x:Name="TxtRecReason" Text="Chờ đồng thuận xu hướng." Foreground="#E2E8F0" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#1A2332" BorderBrush="#2B3A4E" BorderThickness="1" CornerRadius="12" Padding="14">
+                                <StackPanel>
+                                    <TextBlock Text="Hẹn giờ Bật/Tắt Bot &amp; Quy tắc Tự động" FontSize="15" FontWeight="Bold" />
+                                    <TextBlock x:Name="TxtBotStatusReason" Text="Trạng thái: --" Foreground="#66BB6A" FontSize="12" Margin="0,4,0,10" />
+
+                                    <CheckBox x:Name="ChkScheduleEnabled" Content="Bật chế độ hẹn giờ BẬT / TẮT Bot" Foreground="#F8FAFC" Margin="0,0,0,8" />
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                            <TextBlock Text="Giờ BẬT (HH:mm):" Foreground="#94A3B8" FontSize="11" />
+                                            <TextBox x:Name="TxtBotStart" Text="08:00" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                            <TextBlock Text="Giờ TẮT (HH:mm):" Foreground="#94A3B8" FontSize="11" />
+                                            <TextBox x:Name="TxtBotStop" Text="22:30" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <CheckBox x:Name="ChkAutoPauseSideway" Content="Tự động tạm dừng Bot khi Sideway / Nhiễu" Foreground="#F8FAFC" Margin="0,0,0,12" />
+                                    <Button Content="Lưu lịch hẹn giờ Bot" Height="36" Background="#2F6DB5" Style="{StaticResource RoundedActionButton}" Click="BtnSaveSchedule_Click" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- RIGHT: INDICATOR CONFIG -->
+                        <Border Grid.Column="1" Background="#1A2332" BorderBrush="#2B3A4E" BorderThickness="1" CornerRadius="12" Padding="14" Margin="8,0,0,0" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="Cài đặt Khung thời gian &amp; Chống nhiễu (Đồng bộ EA)" FontSize="15" FontWeight="Bold" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Cặp tiền theo dõi:" Foreground="#94A3B8" FontSize="11" />
+                                <TextBox x:Name="TxtSigSymbol" Text="XAUUSDc" Margin="0,4,0,8" />
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                        <TextBlock Text="Khung SuperTrend:" Foreground="#94A3B8" FontSize="11" />
+                                        <ComboBox x:Name="CmbStTf" Margin="0,4,0,0" Height="32" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                        <TextBlock Text="Khung Trend ngắn hạn:" Foreground="#94A3B8" FontSize="11" />
+                                        <ComboBox x:Name="CmbShortTf" Margin="0,4,0,0" Height="32" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                        <TextBlock Text="ATR Period:" Foreground="#94A3B8" FontSize="11" />
+                                        <TextBox x:Name="TxtSigAtrP" Text="10" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                        <TextBlock Text="ATR Multiplier:" Foreground="#94A3B8" FontSize="11" />
+                                        <TextBox x:Name="TxtSigAtrM" Text="3.0" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                        <TextBlock Text="ADX tối thiểu (lọc Sideway):" Foreground="#94A3B8" FontSize="11" />
+                                        <TextBox x:Name="TxtSigMinAdx" Text="20" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                        <TextBlock Text="Số nến chống nhiễu:" Foreground="#94A3B8" FontSize="11" />
+                                        <TextBox x:Name="TxtSigMinBars" Text="2" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <CheckBox x:Name="ChkSigClosedBar" Content="Chỉ xác nhận khi nến đã đóng (Chống giật)" IsChecked="True" Foreground="#F8FAFC" Margin="0,4,0,12" />
+                                <Button Content="Lưu &amp; Đồng bộ Chỉ báo lên VPS" Height="38" Background="#28A037" Style="{StaticResource RoundedActionButton}" Click="BtnSaveSignalConfig_Click" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 3: NEWS -->
+            <TabItem Header="Tin tức Kinh tế">
+                <Grid Margin="4,10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="🔄 Tải lại Tin tức" Padding="14,7" Background="#2F6DB5" Style="{StaticResource RoundedActionButton}" Click="BtnRefreshNews_Click" Margin="0,0,8,0" />
+                        <Button Content="Tất cả" Tag="ALL" Padding="12,7" Background="#334155" Style="{StaticResource RoundedActionButton}" Click="BtnFilterNews_Click" Margin="0,0,6,0" />
+                        <Button Content="Tin mạnh (High)" Tag="HIGH" Padding="12,7" Background="#C81427" Style="{StaticResource RoundedActionButton}" Click="BtnFilterNews_Click" Margin="0,0,6,0" />
+                        <Button Content="USD / Vàng" Tag="USD" Padding="12,7" Background="#D97706" Style="{StaticResource RoundedActionButton}" Click="BtnFilterNews_Click" />
+                    </StackPanel>
+
+                    <DataGrid x:Name="GridNews" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
+                              Background="#111824" Foreground="#F8FAFC" RowBackground="#141C28" AlternatingRowBackground="#1A2332"
+                              BorderThickness="0" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#2B3A4E">
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Impact}" Value="High">
+                                        <Setter Property="Background" Value="#4A181D" />
+                                        <Setter Property="Foreground" Value="#FFE4E6" />
+                                        <Setter Property="FontWeight" Value="Bold" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Impact}" Value="Medium">
+                                        <Setter Property="Background" Value="#332612" />
+                                        <Setter Property="Foreground" Value="#FDE68A" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="#1E293B" />
+                                <Setter Property="Foreground" Value="#94A3B8" />
+                                <Setter Property="Padding" Value="8,6" />
+                                <Setter Property="FontWeight" Value="Bold" />
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Thời gian" Binding="{Binding TimeLabel}" Width="110" />
+                            <DataGridTextColumn Header="Tiền tệ" Binding="{Binding Currency}" Width="70" />
+                            <DataGridTextColumn Header="Mức độ" Binding="{Binding Impact}" Width="90" />
+                            <DataGridTextColumn Header="Sự kiện" Binding="{Binding Title}" Width="*" />
+                            <DataGridTextColumn Header="Dự báo" Binding="{Binding Forecast}" Width="95" />
+                            <DataGridTextColumn Header="Kỳ trước" Binding="{Binding Previous}" Width="95" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 4: SETTINGS -->
+            <TabItem Header="Cài đặt">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- MULTI-VPS PROFILE CARD -->
+                        <Border Grid.Column="0" Background="#1A2332" BorderBrush="#2B3A4E" BorderThickness="1" CornerRadius="12" Padding="14" Margin="0,0,8,0" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="Quản lý Server VPS (Mã hóa DPAPI + HMAC)" FontSize="15" FontWeight="Bold" Margin="0,0,0,10" />
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="CmbVpsProfiles" Height="34" SelectionChanged="CmbVpsProfiles_SelectionChanged" />
+                                    <Button Grid.Column="1" Content="Xóa" Width="60" Height="34" Margin="8,0,0,0" Background="#9D2B3C"
+                                            Style="{StaticResource RoundedActionButton}" Click="BtnDeleteProfile_Click" />
+                                </Grid>
+
+                                <TextBlock Text="Tên hồ sơ VPS:" Foreground="#94A3B8" FontSize="11" />
+                                <TextBox x:Name="TxtProfileName" Margin="0,4,0,8" />
+
+                                <TextBlock Text="URL Server VPS (VD: http://103.x.x.x:8000):" Foreground="#94A3B8" FontSize="11" />
+                                <TextBox x:Name="TxtVpsUrl" Margin="0,4,0,8" />
+
+                                <TextBlock Text="API Key:" Foreground="#94A3B8" FontSize="11" />
+                                <PasswordBox x:Name="TxtApiKey" Margin="0,4,0,8" />
+
+                                <TextBlock Text="HMAC Secret:" Foreground="#94A3B8" FontSize="11" />
+                                <PasswordBox x:Name="TxtHmacSecret" Margin="0,4,0,8" />
+
+                                <TextBlock Text="Chu kỳ Sync SSE (ms, mặc định 5000):" Foreground="#94A3B8" FontSize="11" />
+                                <TextBox x:Name="TxtSyncInterval" Text="5000" Margin="0,4,0,12" />
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button Grid.Column="0" Content="Kiểm tra VPS" Height="36" Margin="0,0,6,0" Background="#334155"
+                                            Style="{StaticResource RoundedActionButton}" Click="BtnTestVps_Click" />
+                                    <Button Grid.Column="1" Content="Lưu &amp; Kết nối" Height="36" Margin="6,0,0,0" Background="#2F6DB5"
+                                            Style="{StaticResource RoundedActionButton}" Click="BtnSaveProfile_Click" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- DEFAULT TRADING PARAMETERS -->
+                        <Border Grid.Column="1" Background="#1A2332" BorderBrush="#2B3A4E" BorderThickness="1" CornerRadius="12" Padding="14" Margin="8,0,0,0" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="Thông số Giao dịch Mặc định (Đồng bộ MT5)" FontSize="15" FontWeight="Bold" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Cặp tiền mặc định (VD: XAUUSDc):" Foreground="#94A3B8" FontSize="11" />
+                                <TextBox x:Name="TxtDefaultSymbol" Text="XAUUSDc" Margin="0,4,0,8" />
+
+                                <TextBlock Text="TP nhanh mặc định (Pips):" Foreground="#94A3B8" FontSize="11" />
+                                <TextBox x:Name="TxtDefaultTp" Text="30" Margin="0,4,0,8" />
+
+                                <CheckBox x:Name="ChkDefaultSlBe" Content="SL nhanh mặc định dời về Hòa vốn (BE)" IsChecked="True" Foreground="#F8FAFC" Margin="0,2,0,8" />
+
+                                <TextBlock Text="SL mặc định nếu tắt BE (Pips):" Foreground="#94A3B8" FontSize="11" />
+                                <TextBox x:Name="TxtDefaultSl" Text="25" Margin="0,4,0,8" />
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                        <TextBlock Text="Trượt giá (Points):" Foreground="#94A3B8" FontSize="11" />
+                                        <TextBox x:Name="TxtDeviation" Text="20" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                        <TextBlock Text="Magic Number:" Foreground="#94A3B8" FontSize="11" />
+                                        <TextBox x:Name="TxtMagic" Text="100000" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="Order Comment:" Foreground="#94A3B8" FontSize="11" />
+                                <TextBox x:Name="TxtComment" Text="FXTradePanel" Margin="0,4,0,10" />
+
+                                <CheckBox x:Name="ChkMinimizeToTray" Content="Thu nhỏ xuống khay hệ thống khi bấm đóng (X)" IsChecked="True" Foreground="#F8FAFC" Margin="0,2,0,6" />
+                                <CheckBox x:Name="ChkAutoStartWindows" Content="Tự động khởi động cùng Windows" Foreground="#F8FAFC" Margin="0,0,0,12" Checked="ChkAutoStartWindows_Changed" Unchecked="ChkAutoStartWindows_Changed" />
+
+                                <Button Content="Lưu &amp; Đồng bộ lên MT5" Height="38" Background="#28A037"
+                                        Style="{StaticResource RoundedActionButton}" Click="BtnSyncMt5Config_Click" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <!-- BOTTOM STATUS BAR -->
+        <Border x:Name="StatusBarBorder" Grid.Row="3" Background="#141B24" BorderBrush="#2B3A4E" BorderThickness="0,1,0,0" Padding="14,0">
+            <TextBlock x:Name="TxtStatusBar" Text="Sẵn sàng." Foreground="#94A3B8" FontSize="12" VerticalAlignment="Center" />
+        </Border>
+    </Grid>
+</Window>
